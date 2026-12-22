@@ -99,6 +99,11 @@ function endSession(req, res) {
   res.setHeader('Set-Cookie', `${COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`);
 }
 
+const THUMB_CLASSES = ['thumb-blue', 'thumb-green', 'thumb-orange', 'thumb-purple', 'thumb-teal', 'thumb-pink'];
+function thumbClass(value, fallback = 'thumb-blue') {
+  return THUMB_CLASSES.includes(value) ? value : fallback;
+}
+
 function productRows() {
   const rows = db.prepare(`
     SELECT p.id, p.name, p.category_id, c.name AS category, p.price,
@@ -146,7 +151,12 @@ async function handleApi(req, res, url) {
 
   // Health
   if (pathname === '/api/health' && method === 'GET') {
-    return send(res, 200, { ok: true, database: DB_PATH });
+    return send(res, 200, {
+      ok: true,
+      database: DB_PATH,
+      categories: db.prepare('SELECT COUNT(*) AS c FROM categories').get().c,
+      products: db.prepare('SELECT COUNT(*) AS c FROM products').get().c,
+    });
   }
 
   // Auth
@@ -185,8 +195,37 @@ async function handleApi(req, res, url) {
   }
 
   // Categories and products
-  if (pathname === '/api/categories' && method === 'GET') {
-    return send(res, 200, { categories: db.prepare('SELECT * FROM categories ORDER BY id').all().map((c) => ({ ...c })) });
+  if (pathname === '/api/categories') {
+    if (method === 'GET') {
+      const rows = db.prepare(`
+        SELECT c.id, c.name, c.description, c.icon, c.accent,
+               COUNT(p.id) AS productCount
+        FROM categories c LEFT JOIN products p ON p.category_id = c.id
+        GROUP BY c.id ORDER BY c.id ASC
+      `).all();
+      return send(res, 200, { categories: rows.map((c) => ({ ...c })) });
+    }
+    if (method === 'POST') {
+      if (!user || user.role !== 'admin') return fail(res, 403, 'Admin access required.');
+      const body = await readJson(req);
+      const name = String(body.name || '').trim();
+      const accents = ['blue', 'green', 'orange', 'purple', 'teal', 'pink'];
+      const accent = accents.includes(body.accent) ? body.accent : 'blue';
+      if (name.length < 2) return fail(res, 400, 'Category name must be at least 2 characters.');
+      if (db.prepare('SELECT id FROM categories WHERE lower(name) = lower(?)').get(name)) {
+        return fail(res, 409, 'That category already exists.');
+      }
+      const info = db.prepare(
+        'INSERT INTO categories (name, description, icon, accent) VALUES (?, ?, ?, ?)'
+      ).run(name, String(body.description || '').trim(), String(body.icon || '📦').trim(), accent);
+      const cat = db.prepare(`
+        SELECT c.id, c.name, c.description, c.icon, c.accent,
+               COUNT(p.id) AS productCount
+        FROM categories c LEFT JOIN products p ON p.category_id = c.id
+        WHERE c.id = ? GROUP BY c.id
+      `).get(Number(info.lastInsertRowid));
+      return send(res, 201, { category: { ...cat } });
+    }
   }
   if (pathname === '/api/products' && method === 'GET') {
     let rows = productRows();
@@ -194,8 +233,11 @@ async function handleApi(req, res, url) {
     const q = String(url.searchParams.get('q') || '').trim().toLowerCase();
     if (category && category !== 'All') rows = rows.filter((p) => p.category.toLowerCase() === category.toLowerCase());
     if (q) rows = rows.filter((p) => (p.name + ' ' + p.description + ' ' + p.category).toLowerCase().includes(q));
-    if (url.searchParams.get('sort') === 'price-asc') rows.sort((a, b) => a.price - b.price);
-    if (url.searchParams.get('sort') === 'price-desc') rows.sort((a, b) => b.price - a.price);
+    const sort = url.searchParams.get('sort');
+    if (sort === 'price-asc') rows.sort((a, b) => a.price - b.price);
+    else if (sort === 'price-desc') rows.sort((a, b) => b.price - a.price);
+    else if (sort === 'name-asc') rows.sort((a, b) => a.name.localeCompare(b.name));
+    else if (sort === 'newest') rows.sort((a, b) => b.id - a.id);
     return send(res, 200, { products: rows });
   }
   if (seg[1] === 'products' && seg.length === 3 && method === 'GET') {
@@ -300,6 +342,19 @@ async function handleApi(req, res, url) {
     return send(res, 200, { ok: true });
   }
 
+  // Admin stats (all computed from real database rows)
+  if (pathname === '/api/stats' && method === 'GET') {
+    if (!user || user.role !== 'admin') return fail(res, 403, 'Admin access required.');
+    const products = db.prepare('SELECT COUNT(*) AS c FROM products').get().c;
+    const categories = db.prepare('SELECT COUNT(*) AS c FROM categories').get().c;
+    const orders = db.prepare('SELECT COUNT(*) AS c FROM orders').get().c;
+    const lowStock = db.prepare('SELECT COUNT(*) AS c FROM products WHERE stock > 0 AND stock <= 5').get().c;
+    const orderValue = db.prepare(
+      "SELECT COALESCE(SUM(total), 0) AS total FROM orders WHERE status != 'Cancelled'"
+    ).get().total;
+    return send(res, 200, { products, categories, orders, lowStock, orderValue });
+  }
+
   // Admin product management
   if (seg[1] === 'admin' && seg[2] === 'products') {
     if (!user || user.role !== 'admin') return fail(res, 403, 'Admin access required.');
@@ -324,7 +379,7 @@ async function handleApi(req, res, url) {
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
       `).run(
         name, categoryId, price, String(body.description || '').trim(),
-        String(body.icon || '🛍️').trim(), String(body.thumbClass || 'thumb-blue').trim(),
+        String(body.icon || '🛍️').trim(), thumbClass(body.thumbClass, 'thumb-blue'),
         JSON.stringify(features), stock
       );
       return send(res, 201, { product: productRows().find((p) => p.id === Number(info.lastInsertRowid)) });
@@ -358,7 +413,7 @@ async function handleApi(req, res, url) {
         name, categoryId, price,
         body.description !== undefined ? String(body.description).trim() : existing.description,
         body.icon !== undefined ? String(body.icon).trim() : existing.icon,
-        body.thumbClass !== undefined ? String(body.thumbClass).trim() : existing.thumb_class,
+        body.thumbClass !== undefined ? thumbClass(body.thumbClass, existing.thumb_class) : existing.thumb_class,
         features, stock, id
       );
       return send(res, 200, { product: productRows().find((p) => p.id === id) });
