@@ -9,43 +9,89 @@
 <body data-page="admin">
   <header class="site-header">
     <div class="container header-inner">
-      <a class="logo" href="index.html">Shop<span>Zone</span></a>
+      <a class="logo" href="index.html"><span class="logo-mark">🛍</span>Shop<span>Zone</span></a>
       <nav class="main-nav" id="mainNav" aria-label="Main navigation"></nav>
     </div>
   </header>
 
   <main class="section">
     <div class="container">
-      <div class="section-head"><div><h2>Admin dashboard</h2><p>Add, edit or delete products and update order status.</p></div></div>
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">Dashboard</span>
+          <h2>Admin panel</h2>
+          <p>Add categories and products, and manage customer orders.</p>
+        </div>
+      </div>
       <div id="adminMsg"></div>
       <div class="admin-box" id="adminBox">
-        <section class="admin-section">
-          <h2 id="productFormTitle">Add a new product</h2>
-          <div class="card">
-            <form id="productForm">
-              <input type="hidden" id="productId">
-              <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
-                <div class="field"><label for="productName">Name</label><input type="text" id="productName" required minlength="2"></div>
-                <div class="field"><label for="productCategory">Category</label><select id="productCategory"></select></div>
-                <div class="field"><label for="productPrice">Price (INR)</label><input type="number" id="productPrice" required min="0" step="1"></div>
-                <div class="field"><label for="productStock">Stock</label><input type="number" id="productStock" required min="0" step="1"></div>
-                <div class="field"><label for="productIcon">Emoji icon</label><input type="text" id="productIcon" placeholder="🎧"></div>
-              </div>
-              <div class="field"><label for="productDescription">Description</label><textarea id="productDescription"></textarea></div>
-              <div class="field"><label for="productFeatures">Features (one per line)</label><textarea id="productFeatures"></textarea></div>
-              <button class="btn" type="submit">Save product</button>
-            </form>
-          </div>
-        </section>
+        <div class="stat-grid" id="statsGrid"></div>
+
+        <div class="admin-grid">
+          <section class="admin-section">
+            <h2 id="productFormTitle">Add a new product</h2>
+            <div class="card">
+              <form id="productForm">
+                <input type="hidden" id="productId">
+                <div class="admin-form-row">
+                  <div class="field"><label for="productName">Name</label><input type="text" id="productName" required minlength="2"></div>
+                  <div class="field"><label for="productCategory">Category</label><select id="productCategory"></select></div>
+                  <div class="field"><label for="productPrice">Price (INR)</label><input type="number" id="productPrice" required min="0" step="1"></div>
+                  <div class="field"><label for="productStock">Stock</label><input type="number" id="productStock" required min="0" step="1"></div>
+                  <div class="field"><label for="productIcon">Emoji icon</label><input type="text" id="productIcon" placeholder="🎧"></div>
+                  <div class="field">
+                    <label>Colour theme</label>
+                    <div class="color-choices" id="colorChoices">
+                      <button type="button" class="color-swatch tint-blue selected" data-color="blue" title="Blue">B</button>
+                      <button type="button" class="color-swatch tint-green" data-color="green" title="Green">G</button>
+                      <button type="button" class="color-swatch tint-orange" data-color="orange" title="Orange">O</button>
+                      <button type="button" class="color-swatch tint-purple" data-color="purple" title="Purple">P</button>
+                      <button type="button" class="color-swatch tint-teal" data-color="teal" title="Teal">T</button>
+                      <button type="button" class="color-swatch tint-pink" data-color="pink" title="Pink">K</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="field"><label for="productDescription">Description</label><textarea id="productDescription"></textarea></div>
+                <div class="field"><label for="productFeatures">Features (one per line)</label><textarea id="productFeatures"></textarea></div>
+                <button class="btn" type="submit">Save product</button>
+              </form>
+            </div>
+          </section>
+
+          <section class="admin-section">
+            <h2>Add a category</h2>
+            <div class="card">
+              <form id="categoryForm">
+                <div class="field"><label for="categoryName">Category name</label><input type="text" id="categoryName" required minlength="2" placeholder="e.g. Audio"></div>
+                <div class="field"><label for="categoryDescription">Short description</label><textarea id="categoryDescription" placeholder="What belongs in this category?"></textarea></div>
+                <div class="admin-form-row">
+                  <div class="field"><label for="categoryIcon">Emoji icon</label><input type="text" id="categoryIcon" placeholder="🎵"></div>
+                  <div class="field">
+                    <label>Colour theme</label>
+                    <div class="color-choices" id="catColorChoices">
+                      <button type="button" class="color-swatch tint-blue selected" data-color="blue" title="Blue">B</button>
+                      <button type="button" class="color-swatch tint-green" data-color="green" title="Green">G</button>
+                      <button type="button" class="color-swatch tint-orange" data-color="orange" title="Orange">O</button>
+                      <button type="button" class="color-swatch tint-purple" data-color="purple" title="Purple">P</button>
+                      <button type="button" class="color-swatch tint-teal" data-color="teal" title="Teal">T</button>
+                      <button type="button" class="color-swatch tint-pink" data-color="pink" title="Pink">K</button>
+                    </div>
+                  </div>
+                </div>
+                <button class="btn btn-outline" type="submit">Add category</button>
+              </form>
+            </div>
+          </section>
+        </div>
 
         <section class="admin-section">
           <h2>Products</h2>
-          <div class="card" id="adminProductList"></div>
+          <div class="card table-scroll" id="adminProductList"></div>
         </section>
 
         <section class="admin-section">
           <h2>All orders</h2>
-          <div class="card" id="adminOrderList"></div>
+          <div class="card table-scroll" id="adminOrderList"></div>
         </section>
       </div>
     </div>
@@ -53,7 +99,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>ShopZone &bull; Full-stack e-commerce demo</span>
+      <span><strong>ShopZone</strong> &bull; Full-stack e-commerce demo</span>
       <span>Built with Node.js, SQLite, HTML, CSS &amp; JavaScript</span>
     </div>
   </footer>

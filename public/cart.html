@@ -9,29 +9,36 @@
 <body data-page="cart">
   <header class="site-header">
     <div class="container header-inner">
-      <a class="logo" href="index.html">Shop<span>Zone</span></a>
+      <a class="logo" href="index.html"><span class="logo-mark">🛍</span>Shop<span>Zone</span></a>
       <nav class="main-nav" id="mainNav" aria-label="Main navigation"></nav>
     </div>
   </header>
 
   <main class="section">
     <div class="container">
-      <div class="section-head"><div><h2>Your cart</h2><p>Quantities and totals update on the server.</p></div></div>
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">Your basket</span>
+          <h2>Shopping cart</h2>
+          <p>Quantities and totals are saved on the server.</p>
+        </div>
+      </div>
       <div id="cartMsg"></div>
       <div class="cart-list" id="cartList"></div>
       <div class="card cart-summary" id="summaryBox" hidden>
+        <div class="summary-row"><span>Items</span><span id="itemCountValue"></span></div>
         <div class="summary-row"><span>Subtotal</span><span id="subtotalValue"></span></div>
         <div class="summary-row"><span>Delivery</span><span>Free (demo)</span></div>
         <div class="summary-row summary-total"><span>Total</span><span id="totalValue"></span></div>
-        <button class="btn" id="checkoutBtn">Place order</button>
-        <p class="form-hint">Placing an order checks stock, saves order items, and reduces stock in one database transaction.</p>
+        <button class="btn btn-accent" id="checkoutBtn">Place order →</button>
+        <p class="form-hint">Checkout checks stock, saves order items and reduces stock in one database transaction.</p>
       </div>
     </div>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>ShopZone &bull; Full-stack e-commerce demo</span>
+      <span><strong>ShopZone</strong> &bull; Full-stack e-commerce demo</span>
       <span>Built with Node.js, SQLite, HTML, CSS &amp; JavaScript</span>
     </div>
   </footer>

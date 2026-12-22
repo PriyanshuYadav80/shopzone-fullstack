@@ -9,7 +9,7 @@
 <body data-page="login">
   <header class="site-header">
     <div class="container header-inner">
-      <a class="logo" href="index.html">Shop<span>Zone</span></a>
+      <a class="logo" href="index.html"><span class="logo-mark">🛍</span>Shop<span>Zone</span></a>
       <nav class="main-nav" id="mainNav" aria-label="Main navigation"></nav>
     </div>
   </header>
@@ -17,15 +17,18 @@
   <main class="section">
     <div class="container">
       <div class="card form-card">
-        <h1>Log in</h1>
-        <p>Use your account to save a cart and place orders.</p>
+        <h1>Welcome back</h1>
+        <p>Log in to save your cart and place orders.</p>
         <div id="loginMsg"></div>
         <form id="loginForm">
           <div class="field"><label for="email">Email</label><input type="email" id="email" required placeholder="you@example.com"></div>
           <div class="field"><label for="password">Password</label><input type="password" id="password" required placeholder="Your password"></div>
-          <button class="btn" type="submit">Log in</button>
+          <button class="btn" type="submit">Log in →</button>
         </form>
-        <p class="form-hint">Demo accounts: <strong>customer@shopzone.com / Customer@123</strong> and <strong>admin@shopzone.com / Admin@123</strong></p>
+        <div class="demo-accounts">
+          <div><strong>Demo customer:</strong> <code>customer@shopzone.com</code> / <code>Customer@123</code></div>
+          <div><strong>Demo admin:</strong> <code>admin@shopzone.com</code> / <code>Admin@123</code></div>
+        </div>
         <p class="auth-switch">New here? <a href="register.html">Create an account</a></p>
       </div>
     </div>
@@ -33,7 +36,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>ShopZone &bull; Full-stack e-commerce demo</span>
+      <span><strong>ShopZone</strong> &bull; Full-stack e-commerce demo</span>
       <span>Built with Node.js, SQLite, HTML, CSS &amp; JavaScript</span>
     </div>
   </footer>

@@ -4,6 +4,8 @@
 
   var user = null;
   var categories = [];
+  var productColor = 'blue';
+  var categoryColor = 'blue';
 
   function byId(id) { return document.getElementById(id); }
   function esc(v) {
@@ -12,6 +14,23 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
   function money(n) { return '\u20B9' + Number(n).toLocaleString('en-IN'); }
+  function accentFromThumb(cls) { return String(cls || '').replace('thumb-', '') || 'blue'; }
+  function initials(name) {
+    return String(name || 'U').trim().split(/\s+/).slice(0, 2)
+      .map(function (w) { return w[0] ? w[0].toUpperCase() : ''; }).join('');
+  }
+  function sortList(list, sort) {
+    var out = list.slice();
+    if (sort === 'price-asc') out.sort(function (a, b) { return a.price - b.price; });
+    else if (sort === 'price-desc') out.sort(function (a, b) { return b.price - a.price; });
+    else if (sort === 'name-asc') out.sort(function (a, b) { return a.name.localeCompare(b.name); });
+    return out;
+  }
+  function stockPill(stock) {
+    if (stock <= 0) return '<span class="stock-pill stock-out">Out of stock</span>';
+    if (stock <= 5) return '<span class="stock-pill stock-low">Low stock (' + stock + ')</span>';
+    return '<span class="stock-pill stock-ok">In stock (' + stock + ')</span>';
+  }
 
   async function api(path, options) {
     var opts = Object.assign({ credentials: 'same-origin' }, options || {});
@@ -29,12 +48,11 @@
     el.className = 'msg ' + (ok ? 'msg-ok' : 'msg-err');
     el.hidden = false;
   }
-  function hide(id) { var el = byId(id); if (el) el.hidden = true; }
 
   function toast(text, ok) {
     var el = byId('toast');
     if (!el) return;
-    el.textContent = text;
+    el.textContent = (ok ? '✓ ' : '! ') + text;
     el.className = 'toast show ' + (ok ? 'msg-ok' : 'msg-err');
     clearTimeout(toast._timer);
     toast._timer = setTimeout(function () { el.className = 'toast'; }, 3200);
@@ -47,19 +65,20 @@
       ['index.html', 'Home'],
       ['index.html#products', 'Products'],
       ['categories.html', 'Categories'],
-      ['cart.html', 'Cart <span class="cart-badge" id="cartBadge">0</span>'],
+      ['cart.html', '🛒 Cart <span class="cart-badge" id="cartBadge">0</span>', 'cart-link'],
     ];
     if (user) links.push(['orders.html', 'Orders']);
     if (user && user.role === 'admin') links.push(['admin.html', 'Admin']);
     if (user) {
-      links.push(['#', '<span class="nav-user">' + esc(user.name) + '</span>']);
+      links.push(['#', '<span class="nav-user"><span class="avatar">' + esc(initials(user.name)) +
+        '</span>' + esc(user.name) + '</span>']);
       links.push(['#', '<span id="logoutLink" class="nav-logout">Logout</span>']);
     } else {
       links.push(['login.html', 'Login']);
       links.push(['register.html', 'Register']);
     }
     nav.innerHTML = links.map(function (l) {
-      return '<a href="' + l[0] + '">' + l[1] + '</a>';
+      return '<a href="' + l[0] + '"' + (l[2] ? ' class="' + l[2] + '"' : '') + '>' + l[1] + '</a>';
     }).join('');
     var logout = byId('logoutLink');
     if (logout) logout.addEventListener('click', async function (e) {
@@ -79,20 +98,34 @@
     } catch (e) { badge.textContent = '0'; }
   }
 
+  function categoryCard(c) {
+    return '<a class="card category-card" href="categories.html?category=' +
+      encodeURIComponent(c.name) + '">' +
+      '<div class="category-icon tint-' + esc(c.accent || 'blue') + '" aria-hidden="true">' +
+      esc(c.icon) + '</div>' +
+      '<h3>' + esc(c.name) + '</h3>' +
+      '<p>' + esc(c.description) + '</p>' +
+      '<div class="category-foot"><span>' + c.productCount + ' products</span>' +
+      '<span class="arrow">→</span></div></a>';
+  }
+
   function productCard(p) {
+    var accent = accentFromThumb(p.thumb_class);
     var action = p.stock > 0
-      ? '<button class="btn btn-outline btn-small add-to-cart" data-id="' + p.id + '">Add to cart</button>'
+      ? '<button class="btn btn-small add-to-cart" data-id="' + p.id + '">Add to cart</button>'
       : '<span class="out-of-stock">Out of stock</span>';
     return '<article class="card product-card">' +
-      '<a href="product.html?id=' + p.id + '"><div class="thumb ' + esc(p.thumb_class) +
-        '" aria-hidden="true">' + esc(p.icon) + '</div></a>' +
+      '<a href="product.html?id=' + p.id + '"><div class="product-media thumb-' + esc(accent) +
+        '" aria-hidden="true"><span class="emoji">' + esc(p.icon) + '</span></div></a>' +
+      '<div class="product-body">' +
+      '<div class="product-top"><span class="chip">' + esc(p.category) + '</span>' +
+        stockPill(p.stock) + '</div>' +
       '<h3><a href="product.html?id=' + p.id + '">' + esc(p.name) + '</a></h3>' +
-      '<p class="price">' + money(p.price) + '</p>' +
-      '<p>' + esc(p.description) + '</p>' +
-      '<p class="note-text">' + esc(p.category) + ' &bull; ' + p.stock + ' in stock</p>' +
+      '<p class="product-desc">' + esc(p.description) + '</p>' +
+      '<div class="product-bottom"><span class="price">' + money(p.price) + '</span></div>' +
       '<div class="card-actions">' +
-        '<a class="btn btn-small" href="product.html?id=' + p.id + '">View details</a>' + action +
-      '</div></article>';
+        '<a class="btn btn-outline btn-small" href="product.html?id=' + p.id + '">View details</a>' + action +
+      '</div></div></article>';
   }
 
   function bindAddToCart(root) {
@@ -119,34 +152,31 @@
 
   // ---------------- Home ----------------
   async function initHome() {
-    var catBox = byId('categoryPreview');
-    var grid = byId('productGrid');
     try {
       var data = await api('/api/products');
       categories = (await api('/api/categories')).categories;
-      if (catBox) {
-        catBox.innerHTML = categories.map(function (c) {
-          return '<a class="card category-card" href="categories.html?category=' +
-            encodeURIComponent(c.name) + '"><div class="thumb ' +
-            (c.name === 'Tech' ? 'thumb-blue' : c.name === 'Travel' ? 'thumb-green' : 'thumb-orange') +
-            '" aria-hidden="true">' + esc(c.icon) + '</div><h3>' + esc(c.name) +
-            '</h3><p>' + esc(c.description) + '</p></a>';
-        }).join('');
-      }
+      var catBox = byId('categoryPreview');
+      if (catBox) catBox.innerHTML = categories.map(categoryCard).join('');
+
+      var grid = byId('productGrid');
       function paint(list) {
         grid.innerHTML = list.length
           ? list.map(productCard).join('')
-          : '<p class="msg msg-err">No products matched your search.</p>';
+          : '<div class="card"><p>No products matched your search. Try another word.</p></div>';
         bindAddToCart(grid);
+        var count = byId('resultCount');
+        if (count) count.textContent = 'Showing ' + list.length + ' of ' + data.products.length + ' products';
       }
       paint(data.products);
-      var search = byId('productSearch');
-      if (search) search.addEventListener('input', function () {
-        var q = search.value.trim().toLowerCase();
-        paint(data.products.filter(function (p) {
+      function applyFilters() {
+        var q = (byId('productSearch').value || '').trim().toLowerCase();
+        var filtered = data.products.filter(function (p) {
           return (p.name + ' ' + p.description + ' ' + p.category).toLowerCase().includes(q);
-        }));
-      });
+        });
+        paint(sortList(filtered, byId('productSort').value));
+      }
+      byId('productSearch').addEventListener('input', applyFilters);
+      byId('productSort').addEventListener('change', applyFilters);
     } catch (err) { message('homeMsg', err.message, false); }
   }
 
@@ -156,57 +186,80 @@
     var grid = byId('categoryProducts');
     var selected = new URLSearchParams(location.search).get('category') || 'All';
     try {
-      var data = await api('/api/products');
       categories = (await api('/api/categories')).categories;
-      var names = ['All'].concat(categories.map(function (c) { return c.name; }));
+      var allProducts = (await api('/api/products')).products;
+      var total = categories.reduce(function (s, c) { return s + c.productCount; }, 0);
       function paint(cat) {
         selected = cat;
-        box.innerHTML = names.map(function (n) {
-          return '<button class="btn btn-small ' + (n === cat ? '' : 'btn-outline') +
-            ' tab-btn" data-cat="' + esc(n) + '">' + esc(n) + '</button>';
+        box.innerHTML = ['All'].concat(categories.map(function (c) { return c.name; })).map(function (n) {
+          var c = categories.find(function (row) { return row.name === n; });
+          var cnt = n === 'All' ? total : c.productCount;
+          return '<button class="btn btn-small tab-btn ' + (n === cat ? '' : 'btn-outline') +
+            '" data-cat="' + esc(n) + '">' + esc(n) + ' <span class="tab-count">' + cnt + '</span></button>';
         }).join(' ');
-        var list = cat === 'All'
-          ? data.products
-          : data.products.filter(function (p) { return p.category === cat; });
-        grid.innerHTML = list.map(productCard).join('');
+        var sort = byId('categorySort').value;
+        var list = cat === 'All' ? allProducts : allProducts.filter(function (p) { return p.category === cat; });
+        list = sortList(list, sort);
+        grid.innerHTML = list.length
+          ? list.map(productCard).join('')
+          : '<div class="card"><p>No products in this category yet.</p></div>';
+        byId('resultCount').textContent = list.length + (list.length === 1 ? ' product' : ' products') +
+          (cat === 'All' ? ' across all categories' : ' in ' + cat);
         bindAddToCart(grid);
         var tabs = box.querySelectorAll('.tab-btn');
         for (var i = 0; i < tabs.length; i++) {
           tabs[i].addEventListener('click', function () { paint(this.getAttribute('data-cat')); });
         }
       }
-      paint(names.indexOf(selected) > -1 ? selected : 'All');
+      byId('categorySort').addEventListener('change', function () { paint(selected); });
+      paint(categories.some(function (c) { return c.name === selected; }) ? selected : 'All');
     } catch (err) { message('catMsg', err.message, false); }
   }
 
   // ---------------- Product detail ----------------
   async function initProduct() {
     var id = Number(new URLSearchParams(location.search).get('id') || 1);
+    var qty = 1;
     try {
       var all = (await api('/api/products')).products;
       var p = all.find(function (row) { return row.id === id; }) || all[0];
       if (!p) return;
-      byId('detailThumb').className = 'thumb thumb-large ' + p.thumb_class;
-      byId('detailThumb').textContent = p.icon;
+      byId('breadcrumb').innerHTML = '<a href="index.html">Home</a> <span>›</span> ' +
+        '<a href="categories.html?category=' + encodeURIComponent(p.category) + '">' + esc(p.category) +
+        '</a> <span>›</span> <span>' + esc(p.name) + '</span>';
+      var media = byId('detailThumb');
+      media.className = 'detail-media thumb-' + esc(accentFromThumb(p.thumb_class));
+      media.textContent = p.icon;
       byId('detailCategory').textContent = p.category;
+      byId('detailStock').outerHTML = '<span class="detail-meta-stock">' + stockPill(p.stock) + '</span>';
       byId('detailName').textContent = p.name;
       byId('detailPrice').textContent = money(p.price);
       byId('detailDescription').textContent = p.description;
-      byId('detailStock').textContent = p.stock > 0 ? (p.stock + ' in stock') : 'Out of stock';
       byId('featureList').innerHTML = p.features.map(function (f) {
         return '<li>' + esc(f) + '</li>';
       }).join('');
+
       var related = all.filter(function (row) {
         return row.id !== p.id && row.category === p.category;
       }).slice(0, 3);
-      if (related.length < 3) {
-        all.forEach(function (row) {
-          if (related.length < 3 && row.id !== p.id && related.indexOf(row) === -1) related.push(row);
-        });
-      }
+      all.forEach(function (row) {
+        if (related.length < 4 && row.id !== p.id && related.indexOf(row) === -1) related.push(row);
+      });
       byId('relatedGrid').innerHTML = related.map(productCard).join('');
       bindAddToCart(byId('relatedGrid'));
+
+      var qtyEl = byId('detailQty');
       var btn = byId('detailAddBtn');
+      function updateQty() {
+        qtyEl.textContent = qty;
+      }
+      byId('detailQtyMinus').addEventListener('click', function () {
+        if (qty > 1) { qty--; updateQty(); }
+      });
+      byId('detailQtyPlus').addEventListener('click', function () {
+        if (qty < Math.max(1, p.stock)) { qty++; updateQty(); }
+        else toast('Only ' + p.stock + ' in stock', false);
+      });
       if (p.stock === 0) { btn.disabled = true; btn.textContent = 'Out of stock'; }
       btn.addEventListener('click', async function () {
         if (!user) {
@@ -214,8 +267,8 @@
           return;
         }
         try {
-          await api('/api/cart', { method: 'POST', body: JSON.stringify({ productId: p.id, quantity: 1 }) });
-          toast('Added ' + p.name + ' to cart', true);
+          await api('/api/cart', { method: 'POST', body: JSON.stringify({ productId: p.id, quantity: qty }) });
+          toast('Added ' + qty + ' × ' + p.name + ' to cart', true);
           refreshCartBadge();
         } catch (err) { toast(err.message, false); }
       });
@@ -241,17 +294,21 @@
       byId('summaryBox').hidden = false;
       list.innerHTML = cart.items.map(function (i) {
         return '<article class="card cart-item" data-id="' + i.productId + '">' +
-          '<div class="thumb cart-thumb ' + esc(i.thumbClass) + '" aria-hidden="true">' + esc(i.icon) + '</div>' +
+          '<div class="cart-thumb thumb-' + esc(accentFromThumb(i.thumbClass)) + '" aria-hidden="true">' +
+            esc(i.icon) + '</div>' +
           '<div class="cart-item-info"><h2>' + esc(i.name) + '</h2>' +
           '<p>' + money(i.price) + ' each &bull; Line total: <strong>' + money(i.lineTotal) + '</strong></p>' +
           '<p class="note-text">' + i.stock + ' available</p></div>' +
           '<div class="qty-controls">' +
-            '<button class="btn btn-outline btn-small qty-minus" data-id="' + i.productId + '">−</button>' +
-            '<span class="qty">' + i.quantity + '</span>' +
-            '<button class="btn btn-outline btn-small qty-plus" data-id="' + i.productId + '">+</button>' +
+            '<div class="qty-stepper">' +
+              '<button class="qty-minus" data-id="' + i.productId + '" aria-label="Decrease quantity">−</button>' +
+              '<span class="qty">' + i.quantity + '</span>' +
+              '<button class="qty-plus" data-id="' + i.productId + '" aria-label="Increase quantity">+</button>' +
+            '</div>' +
             '<button class="btn btn-danger btn-small remove-item" data-id="' + i.productId + '">Remove</button>' +
           '</div></article>';
       }).join('');
+      byId('itemCountValue').textContent = cart.count + (cart.count === 1 ? ' item' : ' items');
       byId('subtotalValue').textContent = money(cart.subtotal);
       byId('totalValue').textContent = money(cart.subtotal);
 
@@ -346,7 +403,8 @@
             '</span><span>' + money(i.price * i.quantity) + '</span></div>';
         }).join('');
         return '<article class="card order-card"><div class="order-head">' +
-          '<strong>Order #' + o.id + '</strong> <span class="status-pill">' + esc(o.status) + '</span>' +
+          '<strong class="order-id">Order #' + o.id + '</strong> ' +
+          '<span class="status-pill status-' + esc(o.status) + '">' + esc(o.status) + '</span>' +
           '<span class="note-text">' + esc(o.createdAt) + '</span></div>' +
           items + '<div class="summary-row summary-total"><span>Total</span><span>' + money(o.total) + '</span></div>' +
           '</article>';
@@ -355,30 +413,75 @@
   }
 
   // ---------------- Admin ----------------
+  function bindSwatches(containerId, onPick) {
+    var box = byId(containerId);
+    if (!box) return;
+    var swatches = box.querySelectorAll('.color-swatch');
+    for (var i = 0; i < swatches.length; i++) {
+      swatches[i].addEventListener('click', function () {
+        for (var j = 0; j < swatches.length; j++) swatches[j].classList.remove('selected');
+        this.classList.add('selected');
+        onPick(this.getAttribute('data-color'));
+      });
+    }
+  }
+  function selectSwatch(containerId, color) {
+    var box = byId(containerId);
+    if (!box) return;
+    var swatches = box.querySelectorAll('.color-swatch');
+    for (var i = 0; i < swatches.length; i++) {
+      swatches[i].classList.toggle('selected', swatches[i].getAttribute('data-color') === color);
+    }
+  }
+
   async function initAdmin() {
     if (!user || user.role !== 'admin') {
       byId('adminBox').innerHTML = '<div class="card"><p>Admin access required. <a href="login.html?next=admin.html">Log in as admin</a>.</p>' +
         '<p class="note-text">Demo admin: admin@shopzone.com / Admin@123</p></div>';
       return;
     }
+    bindSwatches('colorChoices', function (c) { productColor = c; });
+    bindSwatches('catColorChoices', function (c) { categoryColor = c; });
     try {
-      categories = (await api('/api/categories')).categories;
-      byId('productCategory').innerHTML = categories.map(function (c) {
-        return '<option value="' + c.id + '">' + esc(c.name) + '</option>';
-      }).join('');
+      await loadAdminStats();
+      await loadCategories();
       await loadAdminProducts();
       await loadAdminOrders();
       bindAdminForms();
     } catch (err) { message('adminMsg', err.message, false); }
   }
 
+  async function loadAdminStats() {
+    var s = await api('/api/stats');
+    var cards = [
+      ['🗂️', 'tint-blue', s.categories, 'Categories'],
+      ['🛍️', 'tint-green', s.products, 'Products'],
+      ['📦', 'tint-orange', s.orders, 'Orders placed'],
+      ['⚠️', 'tint-pink', s.lowStock, 'Low stock items (≤ 5)'],
+    ];
+    byId('statsGrid').innerHTML = cards.map(function (c) {
+      return '<div class="stat-card"><div class="stat-icon ' + c[1] + '">' + c[0] +
+        '</div><div><strong>' + c[2] + '</strong><small>' + c[3] + '</small></div></div>';
+    }).join('');
+  }
+
+  async function loadCategories() {
+    categories = (await api('/api/categories')).categories;
+    var current = byId('productCategory').value;
+    byId('productCategory').innerHTML = categories.map(function (c) {
+      return '<option value="' + c.id + '">' + esc(c.name) + ' (' + c.productCount + ')</option>';
+    }).join('');
+    if (current) byId('productCategory').value = current;
+  }
+
   async function loadAdminProducts() {
     var data = await api('/api/products');
-    var html = '<table><thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead><tbody>';
+    var html = '<table><thead><tr><th>ID</th><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead><tbody>';
     data.products.forEach(function (p) {
-      html += '<tr><td>' + p.id + '</td><td>' + esc(p.name) + '</td><td>' + esc(p.category) +
-        '</td><td>' + money(p.price) + '</td><td>' + p.stock + '</td><td>' +
-        '<button class="btn btn-small edit-product" data-id="' + p.id + '">Edit</button> ' +
+      html += '<tr><td>' + p.id + '</td><td><strong>' + esc(p.icon) + ' ' + esc(p.name) +
+        '</strong></td><td>' + esc(p.category) + '</td><td>' + money(p.price) + '</td><td>' +
+        stockPill(p.stock) + '</td><td>' +
+        '<button class="btn btn-outline btn-small edit-product" data-id="' + p.id + '">Edit</button> ' +
         '<button class="btn btn-danger btn-small delete-product" data-id="' + p.id + '">Delete</button></td></tr>';
     });
     byId('adminProductList').innerHTML = html + '</tbody></table>';
@@ -394,6 +497,8 @@
       byId('productDescription').value = p.description;
       byId('productIcon').value = p.icon;
       byId('productFeatures').value = p.features.join('\n');
+      productColor = accentFromThumb(p.thumb_class);
+      selectSwatch('colorChoices', productColor);
       byId('productFormTitle').textContent = 'Edit product #' + p.id;
       byId('productForm').scrollIntoView({ behavior: 'smooth' });
     });
@@ -403,7 +508,7 @@
       try {
         await api('/api/admin/products/' + this.getAttribute('data-id'), { method: 'DELETE' });
         toast('Product deleted', true);
-        loadAdminProducts();
+        loadAdminProducts(); loadCategories(); loadAdminStats();
       } catch (err) { toast(err.message, false); }
     });
   }
@@ -444,6 +549,7 @@
         stock: Number(byId('productStock').value),
         description: byId('productDescription').value,
         icon: byId('productIcon').value,
+        thumbClass: 'thumb-' + productColor,
         features: byId('productFeatures').value.split('\n'),
       };
       try {
@@ -454,7 +560,27 @@
         byId('productForm').reset();
         byId('productId').value = '';
         byId('productFormTitle').textContent = 'Add a new product';
-        loadAdminProducts();
+        productColor = 'blue';
+        selectSwatch('colorChoices', 'blue');
+        loadAdminProducts(); loadCategories(); loadAdminStats();
+      } catch (err) { message('adminMsg', err.message, false); }
+    });
+
+    byId('categoryForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var body = {
+        name: byId('categoryName').value,
+        description: byId('categoryDescription').value,
+        icon: byId('categoryIcon').value,
+        accent: categoryColor,
+      };
+      try {
+        await api('/api/categories', { method: 'POST', body: JSON.stringify(body) });
+        toast('Category added', true);
+        byId('categoryForm').reset();
+        categoryColor = 'blue';
+        selectSwatch('catColorChoices', 'blue');
+        loadCategories(); loadAdminStats();
       } catch (err) { message('adminMsg', err.message, false); }
     });
   }

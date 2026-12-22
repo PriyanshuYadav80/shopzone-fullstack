@@ -9,7 +9,7 @@
 <body data-page="home">
   <header class="site-header">
     <div class="container header-inner">
-      <a class="logo" href="index.html">Shop<span>Zone</span></a>
+      <a class="logo" href="index.html"><span class="logo-mark">🛍</span>Shop<span>Zone</span></a>
       <nav class="main-nav" id="mainNav" aria-label="Main navigation"></nav>
     </div>
   </header>
@@ -18,27 +18,54 @@
     <section class="hero">
       <div class="container hero-inner">
         <div>
-          <p class="eyebrow">Everyday essentials, simply chosen</p>
+          <span class="eyebrow-pill">✦ Full-stack store &bull; Node.js + SQLite</span>
           <h1>Find something you will love.</h1>
-          <p class="hero-text">Browse a small, carefully picked collection of tech and everyday items. Real prices, real stock, and orders saved in a database.</p>
+          <p class="hero-text">Explore six categories and 24 everyday essentials. Real accounts, a real cart, live stock and orders saved in a database.</p>
+          <div class="hero-actions">
+            <a class="btn btn-hero" href="#products">Browse products ↓</a>
+            <a class="btn btn-hero-ghost" href="#categories">Explore categories</a>
+          </div>
         </div>
         <div class="hero-panel">
-          <h2>What's new in the full-stack version</h2>
+          <h2>Built as a complete web app</h2>
           <ul>
-            <li>User sign-up and login with hashed passwords</li>
-            <li>Cart and orders stored in SQLite</li>
-            <li>Stock updates automatically when you order</li>
-            <li>Admin panel to manage products and order status</li>
+            <li><span class="hero-check">✓</span><span>Salted password hashing &amp; cookie sessions</span></li>
+            <li><span class="hero-check">✓</span><span>Cart and orders stored in SQLite</span></li>
+            <li><span class="hero-check">✓</span><span>Stock checked and updated in one transaction</span></li>
+            <li><span class="hero-check">✓</span><span>Admin dashboard for products and order status</span></li>
           </ul>
         </div>
       </div>
     </section>
 
-    <section class="section">
+    <div class="value-strip">
+      <div class="container value-grid">
+        <div class="value-item">
+          <div class="value-icon tint-blue">🗄️</div>
+          <div><strong>Real database</strong><small>Products, users and orders in SQLite</small></div>
+        </div>
+        <div class="value-item">
+          <div class="value-icon tint-green">🔒</div>
+          <div><strong>Secure login</strong><small>Hashed passwords &amp; session cookies</small></div>
+        </div>
+        <div class="value-item">
+          <div class="value-icon tint-orange">📦</div>
+          <div><strong>Live stock &amp; orders</strong><small>Stock updates automatically at checkout</small></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="section" id="categories">
       <div class="container">
         <div class="section-head">
-          <div><h2>Shop by category</h2><p>Small collections, easy to explore.</p></div>
+          <div>
+            <span class="section-eyebrow">Shop by category</span>
+            <h2>Six collections, one place</h2>
+            <p>Pick a category to see its products.</p>
+          </div>
+          <a class="btn btn-outline btn-small" href="categories.html">View all categories →</a>
         </div>
+        <div id="homeMsg"></div>
         <div class="grid" id="categoryPreview"></div>
       </div>
     </section>
@@ -46,17 +73,29 @@
     <section class="section section-alt" id="products">
       <div class="container">
         <div class="section-head">
-          <div><h2>All products</h2><p>Prices and stock come live from the server.</p></div>
-          <input type="search" id="productSearch" placeholder="Search products..." aria-label="Search products" style="padding:10px 14px;border:1px solid var(--border);border-radius:8px;min-width:240px">
+          <div>
+            <span class="section-eyebrow">Catalog</span>
+            <h2>All products</h2>
+            <p>Prices and stock come live from the server.</p>
+          </div>
+          <div class="toolbar">
+            <input type="search" id="productSearch" class="search-input" placeholder="Search products..." aria-label="Search products">
+            <select id="productSort" class="sort-select" aria-label="Sort products">
+              <option value="featured">Sort: Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="name-asc">Name: A to Z</option>
+            </select>
+          </div>
         </div>
-        <div id="homeMsg"></div>
+        <p class="result-count" id="resultCount"></p>
         <div class="grid" id="productGrid"></div>
       </div>
     </section>
 
-    <section class="section" id="about">
+    <section class="section">
       <div class="container">
-        <div class="section-head"><div><h2>About ShopZone</h2></div></div>
+        <div class="section-head"><div><span class="section-eyebrow">About the project</span><h2>About ShopZone</h2></div></div>
         <div class="card">
           <p>ShopZone is a beginner-friendly full-stack e-commerce project built by Priyanshu Yadav. The frontend uses semantic HTML5, responsive CSS Grid/Flexbox and vanilla JavaScript; the backend uses Node.js (built-in HTTP and SQLite) with REST APIs, cookie sessions, password hashing and transactional order processing.</p>
           <p class="note-text">Demo store: no real payments are processed. Demo admin: admin@shopzone.com / Admin@123</p>
@@ -67,7 +106,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>ShopZone &bull; Full-stack e-commerce demo</span>
+      <span><strong>ShopZone</strong> &bull; Full-stack e-commerce demo</span>
       <span>Built with Node.js, SQLite, HTML, CSS &amp; JavaScript</span>
     </div>
   </footer>

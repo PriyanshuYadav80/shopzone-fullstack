@@ -9,25 +9,35 @@
 <body data-page="product">
   <header class="site-header">
     <div class="container header-inner">
-      <a class="logo" href="index.html">Shop<span>Zone</span></a>
+      <a class="logo" href="index.html"><span class="logo-mark">🛍</span>Shop<span>Zone</span></a>
       <nav class="main-nav" id="mainNav" aria-label="Main navigation"></nav>
     </div>
   </header>
 
   <main class="section">
     <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb" id="breadcrumb"></nav>
       <div id="detailMsg"></div>
       <div class="detail-wrap">
-        <div class="thumb thumb-large" id="detailThumb" aria-hidden="true"></div>
+        <div class="detail-media" id="detailThumb" aria-hidden="true"></div>
         <div class="card detail-info">
-          <span class="badge" id="detailCategory"></span>
+          <div class="detail-meta">
+            <span class="chip" id="detailCategory"></span>
+            <span class="stock-pill" id="detailStock"></span>
+          </div>
           <h1 id="detailName"></h1>
           <p class="price" id="detailPrice"></p>
-          <p id="detailDescription"></p>
-          <p class="note-text" id="detailStock"></p>
-          <h3>Key features</h3>
-          <ul id="featureList"></ul>
-          <div class="card-actions">
+          <p class="lead" id="detailDescription"></p>
+          <div class="feature-box">
+            <h3>Key features</h3>
+            <ul id="featureList"></ul>
+          </div>
+          <div class="qty-row">
+            <div class="qty-stepper" aria-label="Quantity">
+              <button type="button" id="detailQtyMinus" aria-label="Decrease quantity">−</button>
+              <span class="qty" id="detailQty">1</span>
+              <button type="button" id="detailQtyPlus" aria-label="Increase quantity">+</button>
+            </div>
             <button class="btn" id="detailAddBtn">Add to cart</button>
             <a class="btn btn-outline" href="cart.html">View cart</a>
           </div>
@@ -38,14 +48,16 @@
 
   <section class="section section-alt">
     <div class="container">
-      <div class="section-head"><div><h2>You may also like</h2></div></div>
+      <div class="section-head">
+        <div><span class="section-eyebrow">More to explore</span><h2>You may also like</h2></div>
+      </div>
       <div class="grid" id="relatedGrid"></div>
     </div>
   </section>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>ShopZone &bull; Full-stack e-commerce demo</span>
+      <span><strong>ShopZone</strong> &bull; Full-stack e-commerce demo</span>
       <span>Built with Node.js, SQLite, HTML, CSS &amp; JavaScript</span>
     </div>
   </footer>

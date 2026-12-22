@@ -9,7 +9,7 @@
 <body data-page="categories">
   <header class="site-header">
     <div class="container header-inner">
-      <a class="logo" href="index.html">Shop<span>Zone</span></a>
+      <a class="logo" href="index.html"><span class="logo-mark">🛍</span>Shop<span>Zone</span></a>
       <nav class="main-nav" id="mainNav" aria-label="Main navigation"></nav>
     </div>
   </header>
@@ -17,17 +17,30 @@
   <main class="section">
     <div class="container">
       <div class="section-head">
-        <div><h2>Browse categories</h2><p>Filter the live product catalog.</p></div>
+        <div>
+          <span class="section-eyebrow">Catalog</span>
+          <h2>Browse categories</h2>
+          <p>Choose a collection and sort the live product list.</p>
+        </div>
+        <div class="toolbar">
+          <select id="categorySort" class="sort-select" aria-label="Sort products">
+            <option value="featured">Sort: Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="name-asc">Name: A to Z</option>
+          </select>
+        </div>
       </div>
       <div id="catMsg"></div>
       <div class="tabs" id="categoryTabs"></div>
+      <p class="result-count" id="resultCount"></p>
       <div class="grid" id="categoryProducts"></div>
     </div>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>ShopZone &bull; Full-stack e-commerce demo</span>
+      <span><strong>ShopZone</strong> &bull; Full-stack e-commerce demo</span>
       <span>Built with Node.js, SQLite, HTML, CSS &amp; JavaScript</span>
     </div>
   </footer>
