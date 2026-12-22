@@ -96,6 +96,19 @@ function createSchema() {
   if (!cols.some((c) => c.name === 'accent')) {
     db.exec("ALTER TABLE categories ADD COLUMN accent TEXT NOT NULL DEFAULT 'blue'");
   }
+
+  // Migration: remove unreferenced duplicate products from older databases,
+  // then enforce unique product names so seeding can never create duplicates.
+  db.exec(`
+    DELETE FROM products
+    WHERE id NOT IN (SELECT MIN(id) FROM products GROUP BY name)
+      AND id NOT IN (SELECT product_id FROM cart_items)
+      AND id NOT IN (SELECT product_id FROM order_items);
+  `);
+  const dupes = db.prepare('SELECT COUNT(*) AS c FROM (SELECT name FROM products GROUP BY name HAVING COUNT(*) > 1)').get().c;
+  if (dupes === 0) {
+    db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_products_name ON products(name)');
+  }
 }
 
 function seed() {
@@ -162,7 +175,9 @@ function seed() {
       (name, category_id, price, description, icon, thumb_class, features, stock)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
   `);
+  const productExists = db.prepare('SELECT id FROM products WHERE name = ?');
   for (const [name, category, price, description, icon, accent, features, stock] of products) {
+    if (productExists.get(name)) continue;
     insertProduct.run(name, catId(category), price, description, icon, 'thumb-' + accent, JSON.stringify(features), stock);
   }
 }

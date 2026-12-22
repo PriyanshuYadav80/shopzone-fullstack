@@ -80,7 +80,7 @@ ecommerce_fullstack/
 ## Interview talking points
 
 - **Why SQLite?** Built into Node.js, zero setup, ideal for learning relational tables, foreign keys and transactions without running a separate database server.
-- **How do migrations work?** `createSchema()` uses `CREATE TABLE IF NOT EXISTS`, then checks `PRAGMA table_info(categories)` and adds the `accent` column if an older database is opened. `INSERT OR IGNORE` seeds new categories and products without overwriting user data.
+- **How do migrations work?** `createSchema()` uses `CREATE TABLE IF NOT EXISTS`, checks `PRAGMA table_info(categories)` to add the `accent` column to older databases, removes unreferenced duplicate products and creates a unique index on product names. `seed()` checks for existing names before inserting, so restarting the server never duplicates catalog rows or overwrites user data.
 - **How are passwords stored?** `crypto.scryptSync` with a random 16-byte salt per user; comparison uses `crypto.timingSafeEqual` to avoid timing attacks.
 - **How is one checkout kept consistent?** `BEGIN IMMEDIATE` locks the database, re-checks every product's stock, decrements stock, inserts the order and order items, clears the cart, then `COMMIT` (or `ROLLBACK` on any error).
 - **How is authorization handled?** Session tokens live in the `sessions` table and are sent as an `HttpOnly`, `SameSite=Lax` cookie; admin routes check `user.role === 'admin'`.
