@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopZone - Categories</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="categories">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="index.html">Shop<span>Zone</span></a>
+      <nav class="main-nav" id="mainNav" aria-label="Main navigation"></nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="section-head">
+        <div><h2>Browse categories</h2><p>Filter the live product catalog.</p></div>
+      </div>
+      <div id="catMsg"></div>
+      <div class="tabs" id="categoryTabs"></div>
+      <div class="grid" id="categoryProducts"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>ShopZone &bull; Full-stack e-commerce demo</span>
+      <span>Built with Node.js, SQLite, HTML, CSS &amp; JavaScript</span>
+    </div>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

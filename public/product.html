@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopZone - Product Details</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="product">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="index.html">Shop<span>Zone</span></a>
+      <nav class="main-nav" id="mainNav" aria-label="Main navigation"></nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div id="detailMsg"></div>
+      <div class="detail-wrap">
+        <div class="thumb thumb-large" id="detailThumb" aria-hidden="true"></div>
+        <div class="card detail-info">
+          <span class="badge" id="detailCategory"></span>
+          <h1 id="detailName"></h1>
+          <p class="price" id="detailPrice"></p>
+          <p id="detailDescription"></p>
+          <p class="note-text" id="detailStock"></p>
+          <h3>Key features</h3>
+          <ul id="featureList"></ul>
+          <div class="card-actions">
+            <button class="btn" id="detailAddBtn">Add to cart</button>
+            <a class="btn btn-outline" href="cart.html">View cart</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head"><div><h2>You may also like</h2></div></div>
+      <div class="grid" id="relatedGrid"></div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>ShopZone &bull; Full-stack e-commerce demo</span>
+      <span>Built with Node.js, SQLite, HTML, CSS &amp; JavaScript</span>
+    </div>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

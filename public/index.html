@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopZone - Home</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="home">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="index.html">Shop<span>Zone</span></a>
+      <nav class="main-nav" id="mainNav" aria-label="Main navigation"></nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-inner">
+        <div>
+          <p class="eyebrow">Everyday essentials, simply chosen</p>
+          <h1>Find something you will love.</h1>
+          <p class="hero-text">Browse a small, carefully picked collection of tech and everyday items. Real prices, real stock, and orders saved in a database.</p>
+        </div>
+        <div class="hero-panel">
+          <h2>What's new in the full-stack version</h2>
+          <ul>
+            <li>User sign-up and login with hashed passwords</li>
+            <li>Cart and orders stored in SQLite</li>
+            <li>Stock updates automatically when you order</li>
+            <li>Admin panel to manage products and order status</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div><h2>Shop by category</h2><p>Small collections, easy to explore.</p></div>
+        </div>
+        <div class="grid" id="categoryPreview"></div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="products">
+      <div class="container">
+        <div class="section-head">
+          <div><h2>All products</h2><p>Prices and stock come live from the server.</p></div>
+          <input type="search" id="productSearch" placeholder="Search products..." aria-label="Search products" style="padding:10px 14px;border:1px solid var(--border);border-radius:8px;min-width:240px">
+        </div>
+        <div id="homeMsg"></div>
+        <div class="grid" id="productGrid"></div>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="container">
+        <div class="section-head"><div><h2>About ShopZone</h2></div></div>
+        <div class="card">
+          <p>ShopZone is a beginner-friendly full-stack e-commerce project built by Priyanshu Yadav. The frontend uses semantic HTML5, responsive CSS Grid/Flexbox and vanilla JavaScript; the backend uses Node.js (built-in HTTP and SQLite) with REST APIs, cookie sessions, password hashing and transactional order processing.</p>
+          <p class="note-text">Demo store: no real payments are processed. Demo admin: admin@shopzone.com / Admin@123</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>ShopZone &bull; Full-stack e-commerce demo</span>
+      <span>Built with Node.js, SQLite, HTML, CSS &amp; JavaScript</span>
+    </div>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
