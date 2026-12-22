@@ -1,0 +1,155 @@
+/* ShopZone database setup, seeding and password hashing.
+   Uses Node's built-in SQLite (node:sqlite) - no external packages needed. */
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { DatabaseSync } = require('node:sqlite');
+
+const DATA_DIR = path.join(__dirname, 'data');
+fs.mkdirSync(DATA_DIR, { recursive: true });
+const DB_PATH = process.env.SHOPZONE_DB || path.join(DATA_DIR, 'shopzone.db');
+
+const db = new DatabaseSync(DB_PATH);
+db.exec('PRAGMA foreign_keys = ON');
+
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(password, salt, 64).toString('hex');
+  return salt + ':' + hash;
+}
+
+function verifyPassword(password, stored) {
+  const parts = String(stored || '').split(':');
+  if (parts.length !== 2) return false;
+  const expected = Buffer.from(parts[1], 'hex');
+  const actual = crypto.scryptSync(password, parts[0], expected.length);
+  return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
+}
+
+function createSchema() {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL UNIQUE,
+      password_hash TEXT NOT NULL,
+      role TEXT NOT NULL DEFAULT 'customer' CHECK(role IN ('customer', 'admin')),
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS sessions (
+      token TEXT PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      expires_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS categories (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL UNIQUE,
+      description TEXT NOT NULL DEFAULT '',
+      icon TEXT NOT NULL DEFAULT '📦'
+    );
+
+    CREATE TABLE IF NOT EXISTS products (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      category_id INTEGER NOT NULL REFERENCES categories(id),
+      price INTEGER NOT NULL CHECK(price >= 0),
+      description TEXT NOT NULL DEFAULT '',
+      icon TEXT NOT NULL DEFAULT '🛍️',
+      thumb_class TEXT NOT NULL DEFAULT 'thumb-blue',
+      features TEXT NOT NULL DEFAULT '[]',
+      stock INTEGER NOT NULL DEFAULT 0 CHECK(stock >= 0)
+    );
+
+    CREATE TABLE IF NOT EXISTS cart_items (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+      quantity INTEGER NOT NULL CHECK(quantity > 0),
+      UNIQUE(user_id, product_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS orders (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      total INTEGER NOT NULL CHECK(total >= 0),
+      status TEXT NOT NULL DEFAULT 'Placed',
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS order_items (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+      product_id INTEGER NOT NULL,
+      product_name TEXT NOT NULL,
+      price INTEGER NOT NULL,
+      quantity INTEGER NOT NULL CHECK(quantity > 0)
+    );
+  `);
+}
+
+function seed() {
+  const userCount = db.prepare('SELECT COUNT(*) AS count FROM users').get().count;
+  if (userCount === 0) {
+    const insertUser = db.prepare(
+      'INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)'
+    );
+    insertUser.run('ShopZone Admin', 'admin@shopzone.com', hashPassword('Admin@123'), 'admin');
+    insertUser.run('Demo Customer', 'customer@shopzone.com', hashPassword('Customer@123'), 'customer');
+  }
+
+  const catCount = db.prepare('SELECT COUNT(*) AS count FROM categories').get().count;
+  if (catCount === 0) {
+    const insertCat = db.prepare(
+      'INSERT INTO categories (name, description, icon) VALUES (?, ?, ?)'
+    );
+    insertCat.run('Tech', 'Headphones, watches, cameras and laptops.', '💻');
+    insertCat.run('Travel', 'Bags and accessories for everyday trips.', '🌲');
+    insertCat.run('Lifestyle', 'Small things that make a big difference.', '☕');
+  }
+
+  const prodCount = db.prepare('SELECT COUNT(*) AS count FROM products').get().count;
+  if (prodCount === 0) {
+    const catByName = (name) => db.prepare('SELECT id FROM categories WHERE name = ?').get(name).id;
+    const insertProduct = db.prepare(`
+      INSERT INTO products (name, category_id, price, description, icon, thumb_class, features, stock)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+    const products = [
+      ['Wireless Headphones', 'Tech', 2499,
+        'Clean sound, soft ear cushions and a 20-hour battery.',
+        '🎧', 'thumb-blue', ['20-hour battery life', 'Bluetooth 5.3', 'Soft ear cushions'], 12],
+      ['Smart Watch', 'Tech', 3199,
+        'Track steps, sleep and notifications from your wrist.',
+        '⌚', 'thumb-green', ['Step and sleep tracking', 'Phone notifications', '7-day battery'], 8],
+      ['Everyday Backpack', 'Travel', 1499,
+        'Lightweight, water resistant and roomy enough for work.',
+        '🎒', 'thumb-orange', ['Water-resistant fabric', '15-inch laptop sleeve', 'Multiple pockets'], 20],
+      ['Compact Camera', 'Tech', 8999,
+        'A small camera with sharp photos and simple controls.',
+        '📷', 'thumb-purple', ['24 MP sensor', 'Full HD video', 'Pocket-sized body'], 5],
+      ['14-inch Laptop', 'Tech', 42990,
+        'Fast enough for study, work and a little gaming.',
+        '💻', 'thumb-blue', ['14-inch Full HD display', '16 GB RAM', '512 GB SSD'], 4],
+      ['Coffee Mug', 'Lifestyle', 499,
+        'A sturdy ceramic mug for your morning routine.',
+        '☕', 'thumb-orange', ['350 ml capacity', 'Dishwasher safe', 'Comfortable handle'], 30],
+    ];
+    for (const p of products) {
+      insertProduct.run(p[0], catByName(p[1]), p[2], p[3], p[4], p[5], JSON.stringify(p[6]), p[7]);
+    }
+  }
+}
+
+createSchema();
+seed();
+
+module.exports = {
+  db,
+  DB_PATH,
+  hashPassword,
+  verifyPassword,
+};

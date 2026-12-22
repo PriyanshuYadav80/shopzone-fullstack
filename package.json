@@ -1,0 +1,13 @@
+{
+  "name": "shopzone-fullstack",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ShopZone full-stack e-commerce demo built with Node.js built-in HTTP + SQLite (zero dependencies).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}
